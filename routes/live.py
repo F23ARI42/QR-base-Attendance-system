@@ -1,0 +1,61 @@
+"""Route: /teacher/s/<id> (rotating QR and live list) and /api/token/<id>"""
+from flask import Blueprint, abort, jsonify, redirect
+
+from database import counts, get_session, present
+from layout import page
+from security import make_token, owns_session, teacher_only
+
+bp = Blueprint("live", __name__)
+
+
+@bp.route("/teacher/s/<int:sid>")
+@teacher_only
+def live(sid):
+    s = get_session(sid)
+    if not owns_session(s):
+        return redirect("/teacher")
+    return page("""<h1>{{ s.course }}</h1><p class="sub">Students scan this code with their phone. It changes every 10 seconds.
+{% if s.event_id and s.late_after %}Scans after {{ s.late_after }} minutes are marked Late.{% endif %}</p>
+<div class="grid2">
+<div class="card"><div id="qr"></div><div id="bar"></div>
+<div class="actions">
+{% if s.open %}<form method="post" action="/teacher/s/{{ s.id }}/close"{% if s.event_id %} onsubmit="return confirm('End the class? Students who have not scanned will be marked Absent.')"{% endif %}><button class="warn">End class</button></form>
+{% elif s.event_id and not s.finalized %}<form method="post" action="/teacher/s/{{ s.id }}/finalize" onsubmit="return confirm('Mark everyone who did not scan as Absent?')"><button>Finalize attendance</button></form>{% endif %}
+</div></div>
+<div class="card"><div class="count"><b id="n">0</b><span>scanned</span></div><p id="detail" class="sub" style="margin:0"></p><ul id="list"></ul>
+<div class="actions"><a class="btn alt" href="/teacher/s/{{ s.id }}/csv">Download CSV</a><button class="alt" onclick="sap()">Send to SAP</button></div>
+<p id="sapmsg" class="sub" style="margin:12px 0 0"></p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const qrBox = document.getElementById('qr'), bar = document.getElementById('bar'), n = document.getElementById('n');
+const list = document.getElementById('list'), detail = document.getElementById('detail');
+const qr = new QRCode(qrBox,{width:260,height:260}); let last = '', ended = false;
+async function tick(){
+  if(ended) return;
+  try{
+    const j = await (await fetch('/api/token/{{ s.id }}')).json(), c = j.counts;
+    if(j.token === 'closed'){ ended = true; qrBox.innerHTML = '<p class="sub" style="margin:70px 0">This class has ended.</p>'; bar.style.display = 'none'; }
+    else if(j.token !== last){ last = j.token; qr.makeCode(j.token); bar.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:10000}); }
+    n.textContent = c.present + c.late;
+    if(c.total === null){ detail.textContent = c.late + ' late'; }
+    else { detail.textContent = c.present + ' present, ' + c.late + ' late, ' + c.absent + ' absent, ' + Math.max(0, c.total - c.present - c.late - c.absent) + ' not scanned yet (of ' + c.total + ')'; }
+    list.replaceChildren(...j.present.map(function(p){
+      const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+      a.textContent = p.name;
+      if(p.status === 'late'){ const t = document.createElement('span'); t.className = 'badge late'; t.textContent = 'Late'; t.style.marginLeft = '8px'; a.appendChild(t); }
+      b.textContent = p.roll; b.className = 'id'; li.append(a, b); return li; }));
+  }catch(e){}
+}
+async function sap(){ const r = await fetch('/teacher/s/{{ s.id }}/sap',{method:'POST'}); document.getElementById('sapmsg').textContent = (await r.json()).msg; }
+tick(); setInterval(tick,2000);
+</script>""", s=s, title=s["course"], wide=True)
+
+
+@bp.route("/api/token/<int:sid>")
+@teacher_only
+def api_token(sid):
+    s = get_session(sid)
+    if not owns_session(s):
+        abort(403)
+    token = make_token(sid, s["secret"]) if s["open"] else "closed"
+    return jsonify(token=token, present=present(sid), counts=counts(sid, s))
