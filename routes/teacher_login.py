@@ -1,3 +1,4 @@
+
 """Route: /teacher (login and dashboard)"""
 from datetime import datetime, timedelta, timezone
 
@@ -11,14 +12,301 @@ from security import check_pw, client_ip, is_admin, log_in_teacher, login_blocke
 bp = Blueprint("teacher_login", __name__)
 PKT = timezone(timedelta(hours=5))  # Pakistan time, no daylight saving
 
-LOGIN = """<div class="auth"><div class="panel"><div><h1>Teacher portal</h1>
+
+# Frontend only: SAP Fiori-inspired styling
+SAP_STYLE = """
+<style>
+:root {
+    --sap-blue: #0a6ed1;
+    --sap-blue-hover: #0854a0;
+    --sap-text: #263746;
+    --sap-muted: #687987;
+    --sap-border: #d9dfe5;
+    --sap-bg: #f5f7f9;
+}
+
+body:has(.stats), body:has(.auth) {
+    background: var(--sap-bg);
+    color: var(--sap-text);
+    font-family: "72", "Segoe UI", Arial, sans-serif;
+}
+
+body:has(.stats) h1 {
+    color: #233746;
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+body:has(.stats) .sub {
+    color: var(--sap-muted);
+    line-height: 1.6;
+}
+
+body:has(.stats) .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+
+body:has(.stats) .stat {
+    background: #fff;
+    border: 1px solid var(--sap-border);
+    border-radius: 8px;
+    padding: 22px;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 9px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+
+body:has(.stats) .stat b {
+    color: var(--sap-blue);
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+body:has(.stats) .stat span {
+    color: var(--sap-muted);
+    font-size: .9rem;
+}
+
+body:has(.stats) .grid2 {
+    gap: 18px;
+    align-items: stretch;
+}
+
+body:has(.stats) .card {
+    background: #fff;
+    border: 1px solid var(--sap-border);
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+
+body:has(.stats) .card h2 {
+    color: #233746;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-top: 0;
+}
+
+body:has(.stats) .sec {
+    color: #233746;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 30px 0 16px;
+}
+
+body:has(.stats) label,
+body:has(.auth) label {
+    display: block;
+    color: #354a5f;
+    font-size: .9rem;
+    font-weight: 600;
+    margin: 15px 0 7px;
+}
+
+body:has(.stats) input,
+body:has(.stats) select,
+body:has(.auth) input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    color: #263746;
+    background: #fff;
+    border: 1px solid #8996a3;
+    border-radius: 5px;
+    font: inherit;
+    outline: none;
+}
+
+body:has(.stats) input:focus,
+body:has(.stats) select:focus,
+body:has(.auth) input:focus {
+    border-color: var(--sap-blue);
+    box-shadow: 0 0 0 2px rgba(10,110,209,.15);
+}
+
+body:has(.stats) button,
+body:has(.auth) button,
+body:has(.stats) a.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    margin-top: 16px;
+    padding: 9px 18px;
+    background: var(--sap-blue);
+    color: #fff;
+    border: 1px solid var(--sap-blue);
+    border-radius: 5px;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+body:has(.stats) button:hover,
+body:has(.auth) button:hover,
+body:has(.stats) a.btn:hover {
+    background: var(--sap-blue-hover);
+    border-color: var(--sap-blue-hover);
+}
+
+body:has(.stats) button.alt {
+    background: #fff;
+    color: var(--sap-blue);
+    border-color: var(--sap-blue);
+}
+
+body:has(.stats) button.alt:hover {
+    background: #edf5fc;
+}
+
+body:has(.stats) .tablewrap {
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid var(--sap-border);
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+
+body:has(.stats) table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+body:has(.stats) thead {
+    background: #f2f4f6;
+}
+
+body:has(.stats) th {
+    color: #354a5f;
+    font-weight: 600;
+    font-size: .85rem;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--sap-border);
+}
+
+body:has(.stats) th,
+body:has(.stats) td {
+    padding: 14px 16px;
+    text-align: left;
+}
+
+body:has(.stats) td {
+    color: #354a5f;
+    font-size: .92rem;
+    border-bottom: 1px solid #e5e9ed;
+}
+
+body:has(.stats) tbody tr:hover {
+    background: #f5faff;
+}
+
+body:has(.stats) tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+body:has(.stats) td a,
+body:has(.stats) .sec a {
+    color: var(--sap-blue);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+body:has(.stats) td a:hover,
+body:has(.stats) .sec a:hover {
+    text-decoration: underline;
+}
+
+body:has(.stats) .badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+body:has(.stats) .badge.live {
+    background: #e5f5e5;
+    color: #256f3a;
+}
+
+body:has(.stats) .badge.done {
+    background: #e5f0fa;
+    color: #0a6ed1;
+}
+
+body:has(.stats) .badge.late {
+    background: #fff1d6;
+    color: #8d5a00;
+}
+
+/* Login screen */
+body:has(.auth) .auth {
+    gap: 24px;
+    align-items: stretch;
+}
+
+body:has(.auth) .panel,
+body:has(.auth) .form {
+    background: #fff;
+    border: 1px solid var(--sap-border);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    padding: 28px;
+}
+
+body:has(.auth) .panel h1 {
+    color: #233746;
+    font-size: 1.8rem;
+    font-weight: 600;
+}
+
+body:has(.auth) .panel p {
+    color: var(--sap-muted);
+    line-height: 1.7;
+}
+
+body:has(.auth) .form h2 {
+    color: #233746;
+    font-weight: 600;
+}
+
+@media (max-width: 650px) {
+    body:has(.stats) .card,
+    body:has(.auth) .panel,
+    body:has(.auth) .form {
+        padding: 18px;
+    }
+
+    body:has(.stats) th,
+    body:has(.stats) td {
+        padding: 11px 12px;
+    }
+
+    body:has(.stats) h1 {
+        font-size: 1.5rem;
+    }
+}
+</style>
+"""
+
+LOGIN = SAP_STYLE + """<div class="auth"><div class="panel"><div><h1>Teacher portal</h1>
 <p>Start a class, show the code on a screen, and attendance is recorded as students scan it.</p></div><div class="pat"></div></div>
 <div class="form"><h2>Log in</h2>{% if err %}<p class="err">{{ err }}</p>{% endif %}<form method="post">
 <label for="u">Username</label><input id="u" name="u" required maxlength="40" autocomplete="username" autocapitalize="none">
 <label for="pw">Password</label><input id="pw" name="pw" type="password" required autocomplete="current-password">
 <button>Log in</button></form></div></div>"""
 
-DASH = """<h1>{% if admin %}Admin dashboard{% else %}Hello, {{ name }}{% endif %}</h1>
+DASH = SAP_STYLE + """<h1>{% if admin %}Admin dashboard{% else %}Hello, {{ name }}{% endif %}</h1>
 <p class="sub">{% if admin %}Manage students, courses and teachers. Teachers only mark attendance.{% else %}Start a class and show the code on a screen. Every scan goes to SAP automatically.{% endif %}</p>
 <div class="stats">
 {% if admin %}<div class="stat"><b>{{ n_students }}</b><span>Students on master list</span></div><div class="stat"><b>{{ n_courses }}</b><span>Courses</span></div><div class="stat"><b>{{ n_teachers }}</b><span>Teachers</span></div>{% endif %}
@@ -106,7 +394,7 @@ def teacher():
         session.clear()  # this teacher account was removed
         return page(LOGIN, wide=True, err=None, title="Teacher login")
     where, args = ("", ()) if admin else ("WHERE s.teacher_id=?", (session["tid"],))
-    limit = 30 if admin else 300  # a teacher's classes are grouped by course, so keep more history than the admin's flat list
+    limit = 30 if admin else 300
     raw = db().execute("SELECT s.*, t.name AS tname, e.module_code, e.event_name, (SELECT COUNT(*) FROM marks m WHERE m.session_id=s.id) n "
                        "FROM sessions s LEFT JOIN teachers t ON t.id=s.teacher_id LEFT JOIN events e ON e.id=s.event_id " + where +
                        f" ORDER BY s.id DESC LIMIT {limit}", args).fetchall()

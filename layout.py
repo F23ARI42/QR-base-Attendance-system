@@ -1,7 +1,7 @@
 """Shared HTML shell and styles used by every page. Change APP_NAME to rename the site."""
 from flask import render_template_string, session
 
-APP_NAME = "Hazri"  # Urdu for "attendance"
+APP_NAME = "Aror attentance portal"  # Urdu for "attendance"
 
 BASE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
@@ -18,7 +18,6 @@ BASE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
 font:16px/1.6 Manrope,system-ui,"Segoe UI",Roboto,sans-serif}
-.strip{height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' fill='%231b2559'/%3E%3Cpath d='M8 1.5 14.5 8 8 14.5 1.5 8z' fill='none' stroke='%23f6f6fa' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='1.6' fill='%23b3322d'/%3E%3C/svg%3E") center/16px 16px repeat-x}
 header.top{background:var(--card);border-bottom:1px solid var(--line)}
 header.top .in{max-width:1040px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 a.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:1.2rem;letter-spacing:-.02em;text-decoration:none}
@@ -83,8 +82,6 @@ input[type=checkbox]{width:18px;min-height:18px;padding:0;margin:4px 0 0;flex:no
 .pick small{display:block;color:var(--mute);font-weight:400}
 @media (prefers-reduced-motion:reduce){ #bar{display:none} button,a.btn{transition:none} }
 </style></head><body>
-<div class="strip"></div>
-<header class="top"><div class="in"><a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="currentColor"/><g fill="#fff"><rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/><rect x="4" y="14" width="6" height="6" rx="1.4"/></g><rect x="14" y="14" width="6" height="6" rx="1.4" fill="#e0463f"/></svg>{{ app_name }}</a>
 <nav>{{ nav|safe }}</nav></div></header>
 <main class="{{ 'wide' if wide else '' }}">%%BODY%%</main>
 <footer>{{ app_name }} - QR attendance for classrooms</footer></body></html>"""

@@ -13,19 +13,23 @@ def home():
     if student_from_session():
         return redirect("/scan")
 
-    return page("""
+    return page(r"""
 <style>
+/* SAP Fiori-inspired login screen */
 body:has(.mobile-home) {
-    background: #ffffff;
-    color: #343a40;
+    margin: 0;
+    background: #dcebf7;
+    color: #263746;
     font-family: "Segoe UI", Arial, sans-serif;
+    overflow-x: hidden;
 }
 
 body:has(.mobile-home) > main {
-    max-width: none;
     width: 100%;
+    max-width: none;
     margin: 0;
     padding: 0;
+    min-height: 100vh;
 }
 
 body:has(.mobile-home) > footer {
@@ -33,76 +37,128 @@ body:has(.mobile-home) > footer {
 }
 
 .mobile-home {
+    position: relative;
+    isolation: isolate;
     width: 100%;
-    max-width: 900px;
-    min-height: calc(100vh - 50px);
-    margin: auto;
-    padding: 30px 24px 24px;
+    min-height: 100vh;
+    box-sizing: border-box;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(178, 207, 231, 0.92) 0%,
+            rgba(220, 235, 247, 0.97) 48%,
+            rgba(193, 218, 239, 0.96) 100%
+        );
 }
 
+/* Soft geometric background inspired by SAP Fiori */
+.mobile-home::before,
+.mobile-home::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.mobile-home::before {
+    width: 66vw;
+    height: 120vh;
+    top: -30vh;
+    left: 15%;
+    border-radius: 45% 0 55% 35%;
+    background: rgba(255, 255, 255, 0.14);
+    transform: rotate(12deg);
+}
+
+.mobile-home::after {
+    width: 80vw;
+    height: 70vh;
+    right: -25vw;
+    bottom: -35vh;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.20);
+    transform: rotate(-15deg);
+}
+
+/* University branding */
 .home-header {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding-bottom: 26px;
-    border-bottom: 1px solid #e5e5e5;
+    gap: 12px;
+    padding: 16px 24px;
+    min-height: 66px;
+    box-sizing: border-box;
 }
 
 .university-logo {
     display: block;
-    width: 62px;
-    height: 62px;
+    width: 58px;
+    height: 58px;
     object-fit: contain;
     flex-shrink: 0;
 }
 
 .brand-name {
-    font-size: 25px;
-    font-weight: 700;
-    color: #555b63;
+    font-size: 20px;
+    font-weight: 600;
+    color: #174b78;
+    letter-spacing: 0.1px;
 }
 
 .brand-sub {
     margin-top: 4px;
-    font-size: 16px;
-    color: #858990;
+    font-size: 13px;
+    color: #526e86;
 }
 
-.hero {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-    gap: 28px;
-    margin-top: 105px;
+/* Centered login panel */
+.login-area {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px 20px 65px;
+    box-sizing: border-box;
 }
 
-.hero h1 {
-    margin: 0;
-    font-size: clamp(38px, 5.5vw, 58px);
-    line-height: 1.15;
-    letter-spacing: -1.5px;
-    color: #343a40;
+.login-panel {
+    width: 100%;
+    max-width: 350px;
 }
 
-.description {
-    margin: 8px 0 0;
-    font-size: 19px;
-    line-height: 1.7;
-    color: #777d85;
+.login-heading {
+    margin: 0 0 8px;
+    font-size: 29px;
+    line-height: 1.25;
+    font-weight: 400;
+    color: #243e54;
+    letter-spacing: -0.5px;
 }
 
-.register-card {
-    margin-top: 64px;
-    padding: 27px 30px;
-    border: 1px solid #dedfe2;
-    border-radius: 17px;
-    background: #ffffff;
+.login-description {
+    margin: 0 0 27px;
+    color: #526b80;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.login-card {
+    padding: 23px;
+    border: 1px solid rgba(117, 150, 180, 0.38);
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 5px 22px rgba(43, 79, 110, 0.07);
+    backdrop-filter: blur(8px);
 }
 
 #status {
-    margin: 0 0 24px;
-    font-size: 16px;
-    color: #777d85;
+    margin: 0 0 20px;
+    color: #425d73;
+    font-size: 14px;
     line-height: 1.6;
 }
 
@@ -112,119 +168,77 @@ body:has(.mobile-home) > footer {
     justify-content: center;
     gap: 12px;
     width: 100%;
-    min-height: 60px;
-    padding: 17px 16px;
-    margin: 0;
-    border: 1px solid #aeb1b5;
-    border-radius: 12px;
-    background: #aeb1b5;
+    min-height: 42px;
+    box-sizing: border-box;
+    padding: 11px 15px;
+    border: 1px solid #1769aa;
+    border-radius: 3px;
+    background: #1769aa;
     color: #ffffff;
-    font: inherit;
-    font-size: 18px;
-    font-weight: 650;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
     text-decoration: none;
     cursor: pointer;
+    transition: background 0.15s ease;
 }
 
 .register-btn:hover {
-    background: #92969b;
-    border-color: #92969b;
+    background: #0b568f;
+    border-color: #0b568f;
 }
-
-.teacher-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    min-height: 62px;
-    margin-top: 26px;
-    padding: 16px;
-    border: 1px solid #dedfe2;
-    border-radius: 14px;
-    color: #60666e;
-    background: #ffffff;
-    text-decoration: none;
-    font-size: 17px;
-    font-weight: 650;
-}
-
-.teacher-btn:hover {
-    background: #f7f7f7;
-}
-
 .home-footer {
-    margin-top: 40px;
-    text-align: center;
-    color: #a0a3a8;
+    padding: 14px 20px 17px;
+    text-align: right;
+    color: #526e86;
     font-size: 12px;
 }
 
 @media (max-width: 600px) {
-    .mobile-home {
-        padding: 24px 20px;
-    }
-
     .home-header {
-        gap: 13px;
-        padding-bottom: 22px;
+        padding: 14px 18px;
+        min-height: 62px;
     }
 
     .university-logo {
-        width: 48px;
-        height: 48px;
+        width: 46px;
+        height: 46px;
     }
 
     .brand-name {
-        font-size: 19px;
-    }
-
-    .brand-sub {
-        font-size: 14px;
-    }
-
-    .hero {
-        grid-template-columns: 1fr;
-        gap: 12px;
-        margin-top: 62px;
-    }
-
-    .hero h1 {
-        font-size: 42px;
-        letter-spacing: -1px;
-    }
-
-    .description {
-        margin-top: 4px;
-        font-size: 16px;
-        line-height: 1.65;
-    }
-
-    .register-card {
-        margin-top: 32px;
-        padding: 21px 17px;
-        border-radius: 15px;
-    }
-
-    #status {
-        margin-bottom: 20px;
-        font-size: 15px;
-    }
-
-    .register-btn {
-        min-height: 54px;
-        padding: 15px 12px;
         font-size: 17px;
     }
 
-    .teacher-btn {
-        min-height: 52px;
-        margin-top: 14px;
-        padding: 13px;
-        font-size: 16px;
+    .brand-sub {
+        font-size: 12px;
+    }
+
+    .login-area {
+        align-items: center;
+        padding: 30px 22px 45px;
+    }
+
+    .login-panel {
+        max-width: 390px;
+    }
+
+    .login-heading {
+        font-size: 27px;
+    }
+
+    .login-card {
+        padding: 20px;
     }
 
     .home-footer {
-        margin-top: 32px;
+        text-align: center;
+        padding-bottom: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .register-btn {
+        transition: none;
     }
 }
 </style>
@@ -240,41 +254,45 @@ body:has(.mobile-home) > footer {
         >
 
         <div>
-            <div class="brand-name">Campus Attendance</div>
-            <div class="brand-sub">Student Portal</div>
+            <div class="brand-name">Aror University</div>
+            <div class="brand-sub">Attendance Management Portal</div>
         </div>
     </header>
 
-    <section class="hero">
-        <h1>Attendance<br>made simple.</h1>
+    <main class="login-area">
+        <section class="login-panel">
 
-        <p class="description">
-            Register once and scan your class QR code
-            to mark attendance.
-        </p>
-    </section>
+            <h1 class="login-heading">
+                Student Attendance
+            </h1>
 
-    <section class="register-card">
-        <p id="status">Checking registration...</p>
+            <p class="login-description">
+                Welcome to the university attendance portal.
+                Register once to access your class QR scanner.
+            </p>
 
-        <a
-            class="register-btn"
-            id="action"
-            href="/register"
-            style="display:none"
-        >
-            <span id="actionText">Register Now</span>
-            <span aria-hidden="true">→</span>
-        </a>
-    </section>
+            <div class="login-card">
 
-    <a class="teacher-btn" href="/teacher">
-        <span aria-hidden="true">♟</span>
-        Teacher Login
-    </a>
+                <p id="status" aria-live="polite">
+                    Checking registration...
+                </p>
+
+                <a
+                    class="register-btn"
+                    id="action"
+                    href="/register"
+                    style="display:none"
+                >
+                    <span id="actionText">Register Now</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+
+            </div>
+        </section>
+    </main>
 
     <footer class="home-footer">
-        Campus Attendance Portal
+        © Aror University | Attendance Management System
     </footer>
 
 </div>
@@ -284,10 +302,10 @@ const statusEl = document.getElementById('status');
 const action = document.getElementById('action');
 const actionText = document.getElementById('actionText');
 
-function showRegister(message) {
+function showAction(message, label, url) {
     statusEl.textContent = message;
-    action.href = '/register';
-    actionText.textContent = 'Register Now';
+    action.href = url;
+    actionText.textContent = label;
     action.style.display = 'flex';
 }
 
@@ -296,11 +314,15 @@ function showRegister(message) {
     const dev = localStorage.getItem('dev');
 
     if (!roll || !dev) {
-        showRegister('Register to get started.');
+        showAction(
+            'Register to get started.',
+            'Register Now',
+            '/register'
+        );
         return;
     }
 
-    statusEl.textContent = 'Checking your registration...';
+    statusEl.textContent = 'Verifying your student account...';
 
     try {
         const response = await fetch('/api/student-login', {
@@ -322,16 +344,22 @@ function showRegister(message) {
         if (response.status === 401 || response.status === 403) {
             localStorage.removeItem('roll');
             localStorage.removeItem('dev');
-            showRegister('Please register again to continue.');
+
+            showAction(
+                'Your registration could not be verified. Please register again.',
+                'Register Now',
+                '/register'
+            );
             return;
         }
 
         statusEl.textContent =
-            'Unable to verify your registration. Please refresh.';
+            'Unable to verify your account. Please refresh the page.';
+
     } catch (error) {
         statusEl.textContent =
-            'Connection error. Please check your internet and retry.';
+            'Connection error. Please check your connection and retry.';
     }
 })();
 </script>
-""", title="Campus Attendance | Student Portal")
+""", title="Aror University | Attendance Portal")

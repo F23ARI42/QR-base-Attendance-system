@@ -1,4 +1,3 @@
-
 """Routes: /register and /api/register"""
 
 from flask import Blueprint, jsonify, redirect, request
@@ -16,10 +15,12 @@ def register_page():
 
     return page("""
 <style>
+/* ---------- Base ---------- */
 body:has(.register-page) {
-    background: #fff;
-    color: #343a40;
-    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f4f6f8;
+    color: #1a2b3c;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
 body:has(.register-page) > main {
@@ -29,199 +30,230 @@ body:has(.register-page) > main {
     padding: 0;
 }
 
+/* ---------- Layout ---------- */
 .register-page {
     width: 100%;
-    max-width: 560px;
+    max-width: 440px;
     min-height: 100vh;
-    margin: auto;
-    padding: 35px 24px;
+    margin: 0 auto;
+    padding: 48px 24px 40px;
+    display: flex;
+    flex-direction: column;
 }
 
+/* ---------- Header ---------- */
 .reg-header {
-    padding-bottom: 25px;
-    border-bottom: 1px solid #e5e5e5;
+    margin-bottom: 48px;
 }
 
 .reg-brand {
-    font-size: 23px;
-    font-weight: 700;
-    color: #555b63;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #1a2b3c;
+    text-transform: uppercase;
 }
 
 .reg-subtitle {
-    margin-top: 5px;
-    font-size: 15px;
-    color: #858990;
+    margin-top: 4px;
+    font-size: 13px;
+    color: #5c6b7a;
+    font-weight: 400;
 }
 
+/* ---------- Content ---------- */
 .reg-content {
-    margin-top: 65px;
+    flex: 1;
 }
 
 .reg-content h1 {
-    margin: 0 0 13px;
-    font-size: 36px;
-    line-height: 1.2;
-    letter-spacing: -1px;
-    color: #343a40;
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: #1a2b3c;
 }
 
 .reg-description {
-    margin: 0 0 35px;
+    margin: 0 0 32px;
     font-size: 15px;
-    line-height: 1.7;
-    color: #777d85;
+    line-height: 1.55;
+    color: #5c6b7a;
 }
 
+/* ---------- Card ---------- */
 .reg-card {
-    padding: 25px 22px;
-    border: 1px solid #dedfe2;
-    border-radius: 16px;
-    background: #fff;
+    padding: 28px 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(26, 43, 60, 0.04);
 }
 
 .reg-label {
     display: block;
-    margin: 0 0 10px;
-    color: #555b63;
-    font-size: 14px;
-    font-weight: 650;
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a2b3c;
+    letter-spacing: 0.01em;
 }
 
 .register-page input {
     width: 100%;
-    padding: 15px;
-    border: 1px solid #d9dce0;
-    border-radius: 10px;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
     outline: none;
     background: #fff;
-    color: #343a40;
+    color: #1a2b3c;
     font: inherit;
     font-size: 15px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.register-page input::placeholder {
+    color: #94a3b8;
 }
 
 .register-page input:focus {
-    border-color: #92969b;
-    box-shadow: 0 0 0 3px #e9eaec;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
+/* ---------- Primary button ---------- */
 .reg-button {
     width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 10px;
-    margin: 20px 0 0;
-    padding: 16px;
-    border: 0;
-    border-radius: 10px;
-    background: #aeb1b5;
+    gap: 8px;
+    margin-top: 20px;
+    height: 48px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 6px;
+    background: #1e40af;
     color: #fff;
     font: inherit;
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease;
 }
 
 .reg-button:hover {
-    background: #92969b;
+    background: #1e3a8a;
 }
 
 .reg-button:disabled {
-    opacity: .65;
+    opacity: 0.6;
     cursor: wait;
 }
 
+.reg-button span {
+    font-size: 16px;
+    line-height: 1;
+}
+
+/* ---------- Message ---------- */
 .reg-message {
-    margin: 17px 0 0;
+    margin: 16px 0 0;
     font-size: 13px;
-    line-height: 1.7;
-    color: #777d85;
+    line-height: 1.5;
+    color: #5c6b7a;
     overflow-wrap: anywhere;
 }
 
 .reg-message.ok {
-    color: #555b63;
+    color: #15803d;
 }
 
 .reg-message.err {
-    color: #555b63;
+    color: #b91c1c;
 }
 
+/* ---------- Secondary actions ---------- */
 .reg-secondary {
     display: flex;
     justify-content: center;
-    margin-top: 20px;
-    padding: 15px;
-    border: 1px solid #dedfe2;
-    border-radius: 11px;
-    color: #60666e;
+    align-items: center;
+    margin-top: 16px;
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    color: #1e40af;
     background: #fff;
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .reg-secondary:hover {
-    background: #f7f7f7;
+    background: #f8fafc;
+    border-color: #94a3b8;
 }
 
 .reg-back {
     display: block;
-    margin-top: 25px;
-    color: #777d85;
+    margin-top: 28px;
+    color: #64748b;
     text-align: center;
     text-decoration: none;
     font-size: 13px;
+    font-weight: 500;
 }
 
 .reg-back:hover {
-    color: #343a40;
+    color: #1a2b3c;
     text-decoration: underline;
 }
 
+/* ---------- Footer ---------- */
 .reg-footer {
-    margin-top: 40px;
+    margin-top: 48px;
     text-align: center;
-    color: #a0a3a8;
+    color: #94a3b8;
     font-size: 12px;
+    letter-spacing: 0.01em;
 }
 
-@media (max-width: 600px) {
+/* ---------- Mobile ---------- */
+@media (max-width: 480px) {
     .register-page {
-        padding: 25px 20px;
+        padding: 32px 20px 32px;
     }
 
-    .reg-brand {
-        font-size: 20px;
-    }
-
-    .reg-content {
-        margin-top: 48px;
+    .reg-header {
+        margin-bottom: 36px;
     }
 
     .reg-content h1 {
-        font-size: 32px;
+        font-size: 24px;
     }
 
     .reg-card {
-        padding: 21px 17px;
+        padding: 24px 20px;
     }
 }
 </style>
 
 <div class="register-page">
     <header class="reg-header">
-        <div class="reg-brand">Campus Attendance</div>
+        <div class="reg-brand">University Attendance</div>
         <div class="reg-subtitle">Student Portal</div>
     </header>
 
     <section class="reg-content">
-        <h1>Student Registration</h1>
+        <h1>Register your device</h1>
 
         <p class="reg-description">
-            Enter your SAP ID to register your device
-            for class attendance.
+            Enter your SAP ID to link this device for class attendance.
         </p>
 
         <div class="reg-card">
@@ -234,11 +266,12 @@ body:has(.register-page) > main {
                     required
                     maxlength="30"
                     autocomplete="off"
-                    placeholder="Enter your SAP ID"
+                    placeholder="e.g. 5000XXXXXX"
+                    spellcheck="false"
                 >
 
                 <button class="reg-button" type="submit" id="regBtn">
-                    Register <span>→</span>
+                    Register device <span>→</span>
                 </button>
             </form>
 
@@ -246,7 +279,7 @@ body:has(.register-page) > main {
                role="status" aria-live="polite"></p>
 
             <a class="reg-button" id="scanBtn" href="/scan"
-               style="display:none;text-decoration:none">
+               style="display:none">
                 Continue to QR Scanner →
             </a>
         </div>
@@ -259,7 +292,7 @@ body:has(.register-page) > main {
     </section>
 
     <footer class="reg-footer">
-        Campus Attendance Portal
+        University Attendance Portal
     </footer>
 </div>
 
@@ -298,7 +331,7 @@ form.addEventListener('submit', async function(e) {
     e.preventDefault();
 
     regBtn.disabled = true;
-    msg.textContent = 'Registering...';
+    msg.textContent = 'Registering…';
     msg.className = 'reg-message';
 
     const roll = document.getElementById('roll').value.trim();
