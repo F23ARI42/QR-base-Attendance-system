@@ -35,11 +35,18 @@ DASH = """<h1>{% if admin %}Admin dashboard{% else %}Hello, {{ name }}{% endif %
 <div class="card"><h2>Student changed phone?</h2><p class="sub">Create a one-time code (valid 5 minutes) and give it to the student privately.</p>
 <form method="post" action="/teacher/phone-code"><label for="pr">Student SAP ID</label><input id="pr" name="roll" required maxlength="30">
 <button class="alt">Generate code</button></form></div></div>{% endif %}
-<h2 class="sec">{% if admin %}All classes{% else %}Your classes{% endif %}</h2>
-{% if rows %}<div class="tablewrap"><table><thead><tr><th>Class</th><th>Started</th>{% if admin %}<th>Teacher</th>{% endif %}<th class="r">Present</th><th>Status</th><th></th></tr></thead><tbody>
-{% for r in rows %}<tr><td><b>{{ r.course }}</b></td><td>{{ r.when }}</td>{% if admin %}<td>{{ r.who }}</td>{% endif %}<td class="r">{{ r.n }}</td>
+{% if admin %}<h2 class="sec">All classes</h2>
+{% if rows %}<div class="tablewrap"><table><thead><tr><th>Class</th><th>Started</th><th>Teacher</th><th class="r">Present</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><b>{{ r.course }}</b></td><td>{{ r.when }}</td><td>{{ r.who }}</td><td class="r">{{ r.n }}</td>
 <td>{% if r.live %}<span class="badge live">Live</span>{% elif r.review %}<span class="badge late">Not finalized</span>{% else %}<span class="badge done">Ended</span>{% endif %}</td><td class="r"><a href="/teacher/s/{{ r.id }}">Open</a></td></tr>{% endfor %}
-</tbody></table></div>{% else %}<div class="card"><p class="sub">No classes yet. Start one above and it will appear here.</p></div>{% endif %}"""
+</tbody></table></div>{% else %}<div class="card"><p class="sub">No classes yet.</p></div>{% endif %}
+{% else %}<h2 class="sec">Your classes, by course</h2>
+{% if groups %}{% for g in groups %}<h2 class="sec" style="margin-top:22px;font-size:1rem;color:var(--mute);display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+<span>{{ g.label }}</span>{% if g.eid %}<a href="/teacher/events/{{ g.eid }}/report" style="font-size:.85rem">Attendance %</a>{% endif %}</h2>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Time</th><th class="r">Present</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in g.rows %}<tr><td>{{ r.date }}</td><td>{{ r.time }}</td><td class="r">{{ r.n }}</td>
+<td>{% if r.live %}<span class="badge live">Live</span>{% elif r.review %}<span class="badge late">Not finalized</span>{% else %}<span class="badge done">Ended</span>{% endif %}</td><td class="r"><a href="/teacher/s/{{ r.id }}">Open</a></td></tr>{% endfor %}
+</tbody></table></div>{% endfor %}{% else %}<div class="card"><p class="sub">No classes yet. Start one above and it will appear here.</p></div>{% endif %}{% endif %}"""
 
 
 def try_login():
@@ -62,6 +69,30 @@ def when(ts):
     return datetime.fromtimestamp(ts, PKT).strftime("%d %b %Y, %I:%M %p").lstrip("0")
 
 
+def date_time(ts):
+    d = datetime.fromtimestamp(ts, PKT)
+    return d.strftime("%d %b %Y"), d.strftime("%I:%M %p").lstrip("0")
+
+
+def group_by_course(raw):
+    """Teacher's own classes, grouped by course (module + event), most-used course first, newest session first
+    within each course. Quick classes with no course go in their own group at the end."""
+    groups, order = {}, []
+    for r in raw:
+        if r["event_id"]:
+            key, label = r["event_id"], f'{r["module_code"]} {r["event_name"]}'
+        else:
+            key, label = "quick", "Quick classes (no course)"
+        if key not in groups:
+            groups[key] = {"label": label, "eid": r["event_id"], "rows": []}
+            order.append(key)
+        d, t = date_time(r["started"])
+        groups[key]["rows"].append(dict(id=r["id"], date=d, time=t, n=r["n"], live=bool(r["open"]),
+                                        review=bool(r["event_id"] and not r["open"] and not r["finalized"])))
+    order.sort(key=lambda k: (k == "quick", -len(groups[k]["rows"])))
+    return [groups[k] for k in order]
+
+
 @bp.route("/teacher", methods=["GET", "POST"])
 def teacher():
     if request.method == "POST":
@@ -75,15 +106,18 @@ def teacher():
         session.clear()  # this teacher account was removed
         return page(LOGIN, wide=True, err=None, title="Teacher login")
     where, args = ("", ()) if admin else ("WHERE s.teacher_id=?", (session["tid"],))
-    raw = db().execute("SELECT s.*, t.name AS tname, (SELECT COUNT(*) FROM marks m WHERE m.session_id=s.id) n "
-                       "FROM sessions s LEFT JOIN teachers t ON t.id=s.teacher_id " + where + " ORDER BY s.id DESC LIMIT 30", args).fetchall()
+    limit = 30 if admin else 300  # a teacher's classes are grouped by course, so keep more history than the admin's flat list
+    raw = db().execute("SELECT s.*, t.name AS tname, e.module_code, e.event_name, (SELECT COUNT(*) FROM marks m WHERE m.session_id=s.id) n "
+                       "FROM sessions s LEFT JOIN teachers t ON t.id=s.teacher_id LEFT JOIN events e ON e.id=s.event_id " + where +
+                       f" ORDER BY s.id DESC LIMIT {limit}", args).fetchall()
     rows = [dict(id=r["id"], course=r["course"], when=when(r["started"]), n=r["n"], live=bool(r["open"]), review=bool(r["event_id"] and not r["open"] and not r["finalized"]),
-                 who="Admin" if r["teacher_id"] is None else (r["tname"] or "Removed teacher")) for r in raw]
+                 who="Admin" if r["teacher_id"] is None else (r["tname"] or "Removed teacher")) for r in raw] if admin else []
+    groups = [] if admin else group_by_course(raw)
     events = [] if admin else db().execute("SELECT e.*, (SELECT COUNT(*) FROM enrollment n WHERE n.event_id=e.id) n FROM events e "
                                            "WHERE e.teacher_id=? ORDER BY e.module_code, e.event_name", (session["tid"],)).fetchall()
     n_classes = db().execute("SELECT COUNT(*) FROM sessions s " + where, args).fetchone()[0]
     n_marks = db().execute("SELECT COUNT(*) FROM marks m JOIN sessions s ON s.id=m.session_id " + where, args).fetchone()[0]
-    return page(DASH, wide=True, rows=rows, events=events, admin=admin, name=session.get("tname"), title="Dashboard", n_classes=n_classes,
+    return page(DASH, wide=True, rows=rows, groups=groups, events=events, admin=admin, name=session.get("tname"), title="Dashboard", n_classes=n_classes,
                 n_marks=n_marks,
                 n_students=db().execute("SELECT COUNT(*) FROM students").fetchone()[0],
                 n_courses=db().execute("SELECT COUNT(*) FROM events").fetchone()[0],

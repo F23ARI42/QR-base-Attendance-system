@@ -55,7 +55,7 @@ th{text-align:left;font-size:.82rem;color:var(--mute);font-weight:700;padding:13
 td{padding:14px 18px;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td{border-bottom:0}td.r,th.r{text-align:right}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:2px 11px;border-radius:99px;font-size:.8rem;font-weight:700}
 .badge.live{background:var(--ok-bg);color:var(--ok)}.badge.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
-.badge.done{background:var(--tint);color:var(--mute)}.badge.late{background:var(--warn-bg);color:var(--warn)}
+.badge.done{background:var(--tint);color:var(--mute)}.badge.late{background:var(--warn-bg);color:var(--warn)}.badge.danger{background:var(--err-bg);color:var(--err)}
 .hero{display:grid;gap:34px;align-items:center;padding:8px 0}@media (min-width:860px){.hero{grid-template-columns:1.1fr 1fr;gap:56px;padding:34px 0}}
 .hero h1{font-size:clamp(2.1rem,6vw,3.3rem);line-height:1.08;letter-spacing:-.035em;margin-bottom:16px}.hero p.lead{font-size:1.12rem;color:var(--mute);max-width:34em}
 .ur{font:500 1.5rem/2 "Noto Nastaliq Urdu","Segoe UI",serif;color:var(--red);margin:0 0 6px;text-align:left}

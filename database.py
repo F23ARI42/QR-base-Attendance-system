@@ -48,6 +48,8 @@ UPGRADES = [
     "ALTER TABLE events ADD COLUMN program TEXT DEFAULT ''",
     "ALTER TABLE events ADD COLUMN batch TEXT DEFAULT ''",
     "ALTER TABLE events ADD COLUMN section TEXT DEFAULT ''",
+    "ALTER TABLE events ADD COLUMN min_attendance INTEGER DEFAULT 75",
+    "ALTER TABLE enrollment ADD COLUMN exam_override TEXT",  # NULL = follow the percentage rule; 'allow' or 'deny' = admin's decision
 ]
 
 
@@ -113,6 +115,31 @@ def report(sid):
                            LEFT JOIN marks m ON m.roll=e.roll AND m.session_id=? WHERE e.event_id=? ORDER BY e.name""",
                         (sid, s["event_id"])).fetchall()
     return [dict(roll=r["roll"], name=r["name"], ts=r["ts"], status=r["status"] or ("absent" if s["finalized"] else "not scanned")) for r in rows]
+
+
+def course_report(eid):
+    """Each enrolled student's Present/Late/Absent counts, attendance % and exam eligibility across this course's
+    finalized classes (a class not yet ended is not counted, since its absentees aren't known yet).
+    Eligibility is pct >= the course's min_attendance, unless admin has set an override for that student. Lowest attendance first."""
+    e = db().execute("SELECT min_attendance FROM events WHERE id=?", (eid,)).fetchone()
+    threshold = e["min_attendance"] if e and e["min_attendance"] is not None else 75
+    total = db().execute("SELECT COUNT(*) FROM sessions WHERE event_id=? AND finalized=1", (eid,)).fetchone()[0]
+    rows = db().execute("""SELECT en.roll, en.name, en.exam_override,
+                           SUM(CASE WHEN m.status='present' THEN 1 ELSE 0 END) p,
+                           SUM(CASE WHEN m.status='late' THEN 1 ELSE 0 END) l,
+                           SUM(CASE WHEN m.status='absent' THEN 1 ELSE 0 END) a
+                           FROM enrollment en LEFT JOIN marks m ON m.roll=en.roll
+                           AND m.session_id IN (SELECT id FROM sessions WHERE event_id=? AND finalized=1)
+                           WHERE en.event_id=? GROUP BY en.roll, en.name, en.exam_override""", (eid, eid)).fetchall()
+    out = []
+    for r in rows:
+        p, l, a = r["p"] or 0, r["l"] or 0, r["a"] or 0
+        pct = round((p + l) * 100 / total) if total else None
+        override = r["exam_override"]
+        eligible = (override == "allow") if override in ("allow", "deny") else (pct is not None and pct >= threshold)
+        out.append(dict(roll=r["roll"], name=r["name"], present=p, late=l, absent=a, pct=pct, override=override, eligible=eligible))
+    out.sort(key=lambda x: (x["pct"] if x["pct"] is not None else 999, x["name"]))
+    return total, threshold, out
 
 
 # ---------- master roster (program / batch / section) and course auto-enrollment ----------
