@@ -1,7 +1,8 @@
 """Route: /teacher/s/<id> (rotating QR and live list) and /api/token/<id>"""
 from flask import Blueprint, abort, jsonify, redirect
 
-from database import counts, get_session, present
+import sap_adapter
+from database import counts, get_session, present, sap_counts
 from layout import page
 from security import make_token, owns_session, teacher_only
 
@@ -23,12 +24,12 @@ def live(sid):
 {% elif s.event_id and not s.finalized %}<form method="post" action="/teacher/s/{{ s.id }}/finalize" onsubmit="return confirm('Mark everyone who did not scan as Absent?')"><button>Finalize attendance</button></form>{% endif %}
 </div></div>
 <div class="card"><div class="count"><b id="n">0</b><span>scanned</span></div><p id="detail" class="sub" style="margin:0"></p><ul id="list"></ul>
-<div class="actions"><a class="btn alt" href="/teacher/s/{{ s.id }}/csv">Download CSV</a><button class="alt" onclick="sap()">Send to SAP</button></div>
-<p id="sapmsg" class="sub" style="margin:12px 0 0"></p></div></div>
+<div class="actions"><a class="btn alt" href="/teacher/s/{{ s.id }}/csv">Download CSV</a>{% if s.event_id %}<a class="btn alt" href="/teacher/s/{{ s.id }}/sap-sheet">SAP entry sheet</a>{% endif %}</div>
+<p id="sapline" class="sub" style="margin:14px 0 0;font-size:.92rem"></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const qrBox = document.getElementById('qr'), bar = document.getElementById('bar'), n = document.getElementById('n');
-const list = document.getElementById('list'), detail = document.getElementById('detail');
+const list = document.getElementById('list'), detail = document.getElementById('detail'), sapline = document.getElementById('sapline');
 const qr = new QRCode(qrBox,{width:260,height:260}); let last = '', ended = false;
 async function tick(){
   if(ended) return;
@@ -39,6 +40,9 @@ async function tick(){
     n.textContent = c.present + c.late;
     if(c.total === null){ detail.textContent = c.late + ' late'; }
     else { detail.textContent = c.present + ' present, ' + c.late + ' late, ' + c.absent + ' absent, ' + Math.max(0, c.total - c.present - c.late - c.absent) + ' not scanned yet (of ' + c.total + ')'; }
+    const q = j.sap;
+    sapline.textContent = q.mode !== 'odata' ? 'SAP is not connected yet. Absences are saved here and will go to SAP once it is connected.'
+      : 'SAP (absences only, present is already the default): ' + q.sent + ' sent, ' + q.waiting + ' waiting' + (q.rejected ? ', ' + q.rejected + ' refused by SAP' : '');
     list.replaceChildren(...j.present.map(function(p){
       const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
       a.textContent = p.name;
@@ -46,7 +50,6 @@ async function tick(){
       b.textContent = p.roll; b.className = 'id'; li.append(a, b); return li; }));
   }catch(e){}
 }
-async function sap(){ const r = await fetch('/teacher/s/{{ s.id }}/sap',{method:'POST'}); document.getElementById('sapmsg').textContent = (await r.json()).msg; }
 tick(); setInterval(tick,2000);
 </script>""", s=s, title=s["course"], wide=True)
 
@@ -58,4 +61,4 @@ def api_token(sid):
     if not owns_session(s):
         abort(403)
     token = make_token(sid, s["secret"]) if s["open"] else "closed"
-    return jsonify(token=token, present=present(sid), counts=counts(sid, s))
+    return jsonify(token=token, present=present(sid), counts=counts(sid, s), sap=dict(sap_counts(sid), mode=sap_adapter.MODE))

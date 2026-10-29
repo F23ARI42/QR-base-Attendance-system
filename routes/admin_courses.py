@@ -2,11 +2,10 @@
 import time
 
 from flask import Blueprint, redirect, request
-
+from routes.teacher_login import SAP_STYLE
 from database import db, refresh_enrollment, roster_values
 from layout import page
 from security import admin_only
-
 bp = Blueprint("admin_courses", __name__)
 
 VIEW = """<h1>Courses</h1><p class="sub">Add one course per module/section, pick which students it covers (Program, and optionally Batch and Section), and assign a teacher. Student lists are built automatically from the master list.</p>
@@ -30,6 +29,7 @@ VIEW = """<h1>Courses</h1><p class="sub">Add one course per module/section, pick
 <button class="alt" style="min-height:40px;padding:0 14px">Save</button></form></td>
 <td class="r">{{ c.n }}</td>
 <td class="r"><div class="actions" style="margin:0;justify-content:flex-end">
+<a class="btn alt" style="min-height:40px;padding:0 14px" href="/teacher/events/{{ c.id }}/report">Report</a>
 <form method="post" action="/admin/courses/{{ c.id }}/refresh"><button class="alt" style="min-height:40px;padding:0 14px">Refresh</button></form>
 <form method="post" action="/admin/courses/{{ c.id }}/delete" onsubmit="return confirm('Delete this course?')"><button class="warn" style="min-height:40px;padding:0 14px">Delete</button></form></div></td></tr>{% endfor %}
 </tbody></table></div>{% else %}<div class="card"><p class="sub">No courses yet.</p></div>{% endif %}

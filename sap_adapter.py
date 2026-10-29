@@ -1,10 +1,18 @@
 """SAP integration layer.
 
-SAP_MODE=csv   (default) -> nothing is sent; scans are kept here until SAP is connected.
-SAP_MODE=odata           -> every scan (Present / Late) and every Absent is posted to an SAP OData service, automatically.
+Confirmed from the live SAP screen (ATTN-create): SAP marks every booked student Present by default.
+The "CM: Absence Reason" dropdown only has one real value: Absent. There is no Present/Late value to
+set — "Total Tardies" is a separate count, not something this dropdown writes, so lateness is an
+app-only concept for now and is never sent to SAP.
 
-The OData service must be exposed by the university's SAP admin/IT. Until they give you the service URL, entity name,
-field names and the dropdown values, edit ONLY map_record() and STATUS_CODE and set the environment variables below.
+So the only action SAP needs from us is: for each class, tell it which students were Absent.
+Present and Late marks never reach this file (sap_sync.py only calls push_attendance for Absent).
+
+SAP_MODE=csv   (default) -> nothing is sent; absences are kept here until SAP is connected.
+SAP_MODE=odata           -> every Absent mark is posted to an SAP OData service, automatically.
+
+The OData service must be exposed by the university's SAP admin/IT. Until they give you the service
+URL, entity name and field names, edit ONLY map_record() and set the environment variables below.
 
   SAP_BASE_URL     e.g. https://<host>:8000/sap/opu/odata/sap/<SERVICE_NAME>
   SAP_ENTITY_PATH  e.g. /AttendanceSet
@@ -18,11 +26,10 @@ import requests
 
 MODE = os.environ.get("SAP_MODE", "csv")
 PKT = timezone(timedelta(hours=5))  # class times are Pakistan time, whatever the server clock says
-STATUS_CODE = {"present": "P", "late": "L", "absent": "A"}  # EDIT: use the exact values of the SAP dropdown (Present / Absent / Late)
 
 
 def map_record(course, session_id, rec):
-    """EDIT THIS to match the field names of the SAP service."""
+    """EDIT THIS to match the field names of the SAP service. rec["status"] is always "absent" here."""
     start = datetime.fromtimestamp(rec["class_start"], PKT)
     return {
         "StudentNo": rec["roll"],
@@ -30,7 +37,7 @@ def map_record(course, session_id, rec):
         "Event": rec.get("event") or course,
         "ClassDate": start.strftime("%Y-%m-%d"),
         "ClassStartTime": start.strftime("%H:%M:%S"),
-        "AttendanceStatus": STATUS_CODE[rec["status"]],
+        "AbsenceReason": "Absent",
         "SessionRef": str(session_id),
     }
 
@@ -59,4 +66,4 @@ def push_attendance(course, session_id, records):
                 return False, f"SAP error (HTTP {p.status_code}).", False
     except requests.RequestException as e:
         return False, f"SAP not reachable ({e.__class__.__name__}).", False
-    return True, f"Sent {len(records)} records to SAP.", False
+    return True, f"Sent {len(records)} absences to SAP.", False

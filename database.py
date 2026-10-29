@@ -85,8 +85,9 @@ def counts(sid, s):
 
 
 def sap_counts(sid):
-    """How many scans of this class SAP has received, are still waiting, or were refused."""
-    d = {r["sent"]: r["c"] for r in db().execute("SELECT sent, COUNT(*) c FROM marks WHERE session_id=? GROUP BY sent", (sid,))}
+    """How many of this class's Absent marks SAP has received, are still waiting, or were refused.
+    Present/Late need no SAP action (SAP already defaults everyone to Present), so they aren't counted here."""
+    d = {r["sent"]: r["c"] for r in db().execute("SELECT sent, COUNT(*) c FROM marks WHERE session_id=? AND status='absent' GROUP BY sent", (sid,))}
     return {"waiting": d.get(0, 0), "sent": d.get(1, 0), "rejected": d.get(2, 0)}
 
 
