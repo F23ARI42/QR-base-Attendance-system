@@ -19,6 +19,7 @@ def live(sid):
 {% if s.event_id and s.late_after %}Scans after {{ s.late_after }} minutes are marked Late.{% endif %}</p>
 <div class="grid2">
 <div class="card"><div id="qr"></div><div id="bar"></div>
+<p class="sub" style="margin:10px 0 0">Students sitting far away? <button class="alt" id="fsBtn" style="min-height:38px;padding:0 14px;margin:0">Full screen</button></p>
 <div class="actions">
 {% if s.open %}<form method="post" action="/teacher/s/{{ s.id }}/close"{% if s.event_id %} onsubmit="return confirm('End the class? Students who have not scanned will be marked Absent.')"{% endif %}><button class="warn">End class</button></form>
 {% elif s.event_id and not s.finalized %}<form method="post" action="/teacher/s/{{ s.id }}/finalize" onsubmit="return confirm('Mark everyone who did not scan as Absent?')"><button>Finalize attendance</button></form>{% endif %}
@@ -30,7 +31,23 @@ def live(sid):
 <script>
 const qrBox = document.getElementById('qr'), bar = document.getElementById('bar'), n = document.getElementById('n');
 const list = document.getElementById('list'), detail = document.getElementById('detail'), sapline = document.getElementById('sapline');
-const qr = new QRCode(qrBox,{width:260,height:260}); let last = '', ended = false;
+let qrSize = 300;
+let qr = new QRCode(qrBox,{width:qrSize,height:qrSize,correctLevel:QRCode.CorrectLevel.H});
+let last = '', ended = false;
+
+function rebuildQr(size){
+  qrSize = size; qrBox.innerHTML = '';
+  qr = new QRCode(qrBox,{width:size,height:size,correctLevel:QRCode.CorrectLevel.H});
+  last = ''; // force the next tick() to redraw at the new size
+}
+
+const fsBtn = document.getElementById('fsBtn');
+if (!document.fullscreenEnabled) fsBtn.style.display = 'none';
+fsBtn.onclick = () => { if (!document.fullscreenElement) qrBox.requestFullscreen(); else document.exitFullscreen(); };
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement === qrBox) { rebuildQr(Math.round(Math.min(window.innerWidth, window.innerHeight) * 0.85)); fsBtn.textContent = 'Exit full screen'; }
+  else { rebuildQr(300); fsBtn.textContent = 'Full screen'; }
+});
 async function tick(){
   if(ended) return;
   try{
