@@ -1,4 +1,3 @@
-
 """Shared HTML shell and styles used by every page."""
 
 from flask import render_template_string, session
@@ -84,7 +83,7 @@ body {
     font:16px/1.6 Manrope,system-ui,"Segoe UI",Roboto,sans-serif;
 }
 
-/* Header */
+/* HEADER */
 
 header.top {
     background:var(--card);
@@ -94,7 +93,7 @@ header.top {
 header.top .in {
     max-width:1040px;
     margin:0 auto;
-    padding:12px 18px;
+    padding:16px 18px;
     display:flex;
     align-items:center;
     justify-content:space-between;
@@ -102,19 +101,11 @@ header.top .in {
 }
 
 a.brand {
-    display:flex;
-    align-items:center;
-    gap:10px;
     color:var(--ink);
     font-weight:800;
     font-size:1.2rem;
-    letter-spacing:-.02em;
+    letter-spacing:-.03em;
     text-decoration:none;
-}
-
-.brand svg {
-    color:var(--pri);
-    flex:none;
 }
 
 nav a {
@@ -129,7 +120,7 @@ nav a:hover {
     color:var(--ink);
 }
 
-/* Main layout */
+/* MAIN */
 
 main {
     flex:1;
@@ -143,17 +134,49 @@ main.wide {
     max-width:1040px;
 }
 
-/* Footer */
+/* FOOTER */
 
-footer {
+footer.footer {
     border-top:1px solid var(--line);
-    padding:18px;
+    padding:22px 16px;
     text-align:center;
-    color:var(--mute);
-    font-size:.88rem;
+    background:var(--card);
+    margin-top:auto;
 }
 
-/* Typography */
+.footer-profile {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+}
+
+.footer-profile img {
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    object-fit:cover;
+    border:2px solid var(--line);
+}
+
+.footer-profile .details {
+    text-align:left;
+}
+
+.footer-profile strong {
+    display:block;
+    color:var(--ink);
+    font-size:.9rem;
+    font-weight:800;
+}
+
+.footer-profile span {
+    display:block;
+    font-size:.78rem;
+    color:var(--mute);
+}
+
+/* TYPOGRAPHY */
 
 h1 {
     font-weight:800;
@@ -190,7 +213,7 @@ a {
     color:var(--pri);
 }
 
-/* Cards */
+/* CARDS */
 
 .card {
     background:var(--card);
@@ -208,7 +231,7 @@ a {
     margin-bottom:0;
 }
 
-/* Forms */
+/* FORMS */
 
 label {
     display:block;
@@ -248,7 +271,7 @@ input:focus,textarea:focus,select:focus {
     box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 22%,transparent);
 }
 
-/* Buttons */
+/* BUTTONS */
 
 button,a.btn {
     display:inline-flex;
@@ -321,7 +344,7 @@ button.warn:hover {
     margin:0;
 }
 
-/* Messages */
+/* MESSAGES */
 
 p.ok,p.err {
     padding:11px 14px;
@@ -342,7 +365,7 @@ p.err {
     border:1px solid var(--err-line);
 }
 
-/* Grids */
+/* GRIDS */
 
 .grid2 {
     display:grid;
@@ -356,7 +379,7 @@ p.err {
     margin:0;
 }
 
-/* Statistics */
+/* STATISTICS */
 
 .stats {
     display:grid;
@@ -385,7 +408,7 @@ p.err {
     font-size:.88rem;
 }
 
-/* Tables */
+/* TABLES */
 
 .tablewrap {
     overflow-x:auto;
@@ -428,7 +451,7 @@ td.r,th.r {
     margin:0;
 }
 
-/* Badges */
+/* BADGES */
 
 .badge {
     display:inline-flex;
@@ -468,7 +491,7 @@ td.r,th.r {
     color:var(--err);
 }
 
-/* Hero section */
+/* HERO */
 
 .hero {
     display:grid;
@@ -498,7 +521,7 @@ td.r,th.r {
     max-width:34em;
 }
 
-/* Steps */
+/* STEPS */
 
 ol.steps {
     list-style:none;
@@ -541,7 +564,7 @@ ol.steps span {
     font-size:.94rem;
 }
 
-/* Authentication */
+/* AUTHENTICATION */
 
 .auth {
     display:grid;
@@ -589,7 +612,7 @@ ol.steps span {
     padding:36px 32px;
 }
 
-/* QR attendance */
+/* QR ATTENDANCE */
 
 .count {
     display:flex;
@@ -674,7 +697,7 @@ ol.steps span {
     border-radius:12px;
 }
 
-/* Additional elements */
+/* ADDITIONAL ELEMENTS */
 
 .row {
     display:flex;
@@ -695,46 +718,7 @@ input[type=checkbox] {
     accent-color:var(--pri);
 }
 
-.pickbox {
-    max-height:300px;
-    overflow:auto;
-    border:1px solid var(--line);
-    border-radius:12px;
-    margin-top:10px;
-}
-
-.pick {
-    display:flex;
-    gap:12px;
-    align-items:flex-start;
-    padding:12px 14px;
-    border-bottom:1px solid var(--line);
-    margin:0;
-    font-weight:500;
-    cursor:pointer;
-}
-
-.pick:last-child {
-    border-bottom:0;
-}
-
-.pick small {
-    display:block;
-    color:var(--mute);
-    font-weight:400;
-}
-
-@media (prefers-reduced-motion:reduce) {
-    #bar {
-        display:none;
-    }
-
-    button,a.btn {
-        transition:none;
-    }
-}
-
-/* Mobile header */
+/* MOBILE */
 
 @media (max-width:600px) {
     header.top .in {
@@ -759,6 +743,16 @@ input[type=checkbox] {
         padding:18px;
     }
 }
+
+@media (prefers-reduced-motion:reduce) {
+    #bar {
+        display:none;
+    }
+
+    button,a.btn {
+        transition:none;
+    }
+}
 </style>
 </head>
 
@@ -768,16 +762,6 @@ input[type=checkbox] {
     <div class="in">
 
         <a class="brand" href="/">
-            <svg width="30" height="30" viewBox="0 0 24 24"
-                 fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round"
-                 stroke-linejoin="round" aria-hidden="true">
-
-                <rect x="3" y="3" width="18" height="18" rx="4"/>
-                <path d="m7 12 3 3 7-7"/>
-
-            </svg>
-
             {{ app_name }}
         </a>
 
@@ -790,8 +774,19 @@ input[type=checkbox] {
 %%BODY%%
 </main>
 
-<footer>
-    {{ app_name }} - QR attendance for classrooms
+<footer class="footer">
+    <div class="footer-profile">
+
+        <img src="/static/awais.jpg"
+             alt="Awais Shaikh"
+             loading="lazy">
+
+        <div class="details">
+            <strong>Engineered by Awais Shaikh</strong>
+            <span>QR Attendance Management System</span>
+        </div>
+
+    </div>
 </footer>
 
 </body>
