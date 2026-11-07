@@ -21,48 +21,33 @@ body:has(.mobile-home) {
     color: #263746;
     font-family: "Segoe UI", Arial, sans-serif;
     overflow-x: hidden;
-    overscroll-behavior-y: none;
 }
-
 body:has(.mobile-home) > main {
     width: 100%;
     max-width: none;
     margin: 0;
     padding: 0;
     min-height: 100vh;
-    min-height: 100svh;
 }
-
-body:has(.mobile-home) > footer {
-    display: none;
-}
+body:has(.mobile-home) > footer { display: none; }
 
 .mobile-home {
     position: relative;
     isolation: isolate;
     width: 100%;
     min-height: 100vh;
-    min-height: 100svh;
     box-sizing: border-box;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    background: linear-gradient(
-        135deg,
-        rgba(178,207,231,.92),
-        rgba(220,235,247,.97) 48%,
-        rgba(193,218,239,.96)
-    );
+    background: linear-gradient(135deg, rgba(178,207,231,.92), rgba(220,235,247,.97) 48%, rgba(193,218,239,.96));
 }
-
-.mobile-home::before,
-.mobile-home::after {
+.mobile-home::before, .mobile-home::after {
     content: "";
     position: absolute;
     z-index: -1;
     pointer-events: none;
 }
-
 .mobile-home::before {
     width: 66vw;
     height: 120vh;
@@ -72,7 +57,6 @@ body:has(.mobile-home) > footer {
     background: rgba(255,255,255,.14);
     transform: rotate(12deg);
 }
-
 .mobile-home::after {
     width: 80vw;
     height: 70vh;
@@ -92,7 +76,6 @@ body:has(.mobile-home) > footer {
     min-height: 66px;
     box-sizing: border-box;
 }
-
 .university-logo {
     display: block;
     width: 58px;
@@ -100,14 +83,12 @@ body:has(.mobile-home) > footer {
     object-fit: contain;
     flex-shrink: 0;
 }
-
 .brand-name {
     font-size: 20px;
     font-weight: 600;
     color: #174b78;
     letter-spacing: .1px;
 }
-
 .brand-sub {
     margin-top: 4px;
     font-size: 13px;
@@ -122,12 +103,7 @@ body:has(.mobile-home) > footer {
     padding: 24px 20px 65px;
     box-sizing: border-box;
 }
-
-.login-panel {
-    width: 100%;
-    max-width: 350px;
-}
-
+.login-panel { width: 100%; max-width: 350px; }
 .login-heading {
     margin: 0 0 8px;
     font-size: 29px;
@@ -136,14 +112,12 @@ body:has(.mobile-home) > footer {
     color: #243e54;
     letter-spacing: -.5px;
 }
-
 .login-description {
     margin: 0 0 27px;
     color: #526b80;
     font-size: 14px;
     line-height: 1.65;
 }
-
 .login-card {
     padding: 23px;
     border: 1px solid rgba(117,150,180,.38);
@@ -152,14 +126,12 @@ body:has(.mobile-home) > footer {
     box-shadow: 0 5px 22px rgba(43,79,110,.07);
     backdrop-filter: blur(8px);
 }
-
 #status {
     margin: 0 0 20px;
     color: #425d73;
     font-size: 14px;
     line-height: 1.6;
 }
-
 .register-btn {
     display: flex;
     align-items: center;
@@ -180,12 +152,10 @@ body:has(.mobile-home) > footer {
     cursor: pointer;
     transition: background .15s ease;
 }
-
 .register-btn:hover {
     background: #0b568f;
     border-color: #0b568f;
 }
-
 .home-footer {
     padding: 14px 20px 17px;
     text-align: right;
@@ -194,51 +164,18 @@ body:has(.mobile-home) > footer {
 }
 
 @media (max-width: 600px) {
-    .home-header {
-        padding: 14px 18px;
-        min-height: 62px;
-    }
-
-    .university-logo {
-        width: 46px;
-        height: 46px;
-    }
-
-    .brand-name {
-        font-size: 17px;
-    }
-
-    .brand-sub {
-        font-size: 12px;
-    }
-
-    .login-area {
-        align-items: center;
-        padding: 30px 22px 45px;
-    }
-
-    .login-panel {
-        max-width: 390px;
-    }
-
-    .login-heading {
-        font-size: 27px;
-    }
-
-    .login-card {
-        padding: 20px;
-    }
-
-    .home-footer {
-        text-align: center;
-        padding-bottom: 15px;
-    }
+    .home-header { padding: 14px 18px; min-height: 62px; }
+    .university-logo { width: 46px; height: 46px; }
+    .brand-name { font-size: 17px; }
+    .brand-sub { font-size: 12px; }
+    .login-area { align-items: center; padding: 30px 22px 45px; }
+    .login-panel { max-width: 390px; }
+    .login-heading { font-size: 27px; }
+    .login-card { padding: 20px; }
+    .home-footer { text-align: center; padding-bottom: 15px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-    .register-btn {
-        transition: none;
-    }
+    .register-btn { transition: none; }
 }
 </style>
 
@@ -314,7 +251,6 @@ function showAction(message, label, url) {
         if (response.status === 401 || response.status === 403) {
             localStorage.removeItem('roll');
             localStorage.removeItem('dev');
-
             showAction(
                 'Your registration could not be verified. Please register again.',
                 'Register Now',
@@ -325,7 +261,6 @@ function showAction(message, label, url) {
 
         statusEl.textContent =
             'Unable to verify your account. Please refresh the page.';
-
     } catch (error) {
         statusEl.textContent =
             'Connection error. Please check your connection and retry.';

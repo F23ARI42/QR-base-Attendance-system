@@ -13,10 +13,6 @@ BASE = """<!doctype html>
 
 <title>{{ title }} - {{ app_name }}</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
 <style>
 :root {
     --bg:#f6f6fa;
@@ -80,7 +76,7 @@ body {
     flex-direction:column;
     background:var(--bg);
     color:var(--ink);
-    font:16px/1.6 Manrope,system-ui,"Segoe UI",Roboto,sans-serif;
+    font:16px/1.6 system-ui,"Segoe UI",Roboto,sans-serif;
 }
 
 /* HEADER */

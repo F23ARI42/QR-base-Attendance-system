@@ -27,7 +27,7 @@ def live(sid):
 <div class="card"><div class="count"><b id="n">0</b><span>scanned</span></div><p id="detail" class="sub" style="margin:0"></p><ul id="list"></ul>
 <div class="actions"><a class="btn alt" href="/teacher/s/{{ s.id }}/csv">Download CSV</a>{% if s.event_id %}<a class="btn alt" href="/teacher/s/{{ s.id }}/sap-sheet">SAP entry sheet</a>{% endif %}</div>
 <p id="sapline" class="sub" style="margin:14px 0 0;font-size:.92rem"></p></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="/static/vendor/qrcode.min.js"></script>
 <script>
 const qrBox = document.getElementById('qr'), bar = document.getElementById('bar'), n = document.getElementById('n');
 const list = document.getElementById('list'), detail = document.getElementById('detail'), sapline = document.getElementById('sapline');

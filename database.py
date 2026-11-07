@@ -29,6 +29,8 @@ CREATE TABLE IF NOT EXISTS roster(roll TEXT PRIMARY KEY, name TEXT NOT NULL, pro
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, teacher_id INTEGER, module_code TEXT NOT NULL, event_name TEXT NOT NULL,
     program TEXT DEFAULT '', batch TEXT DEFAULT '', section TEXT DEFAULT '', created REAL);
 CREATE TABLE IF NOT EXISTS enrollment(event_id INTEGER NOT NULL, roll TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY(event_id, roll));
+CREATE TABLE IF NOT EXISTS password_resets(id INTEGER PRIMARY KEY AUTOINCREMENT, teacher_id INTEGER NOT NULL,
+    token_hash TEXT NOT NULL, expires REAL NOT NULL, used INTEGER DEFAULT 0, created REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS phone_change_codes(id INTEGER PRIMARY KEY AUTOINCREMENT, roll TEXT NOT NULL, code_hash TEXT NOT NULL,
     expires REAL NOT NULL, attempts INTEGER DEFAULT 0, used INTEGER DEFAULT 0, created REAL NOT NULL);
 """
@@ -50,6 +52,7 @@ UPGRADES = [
     "ALTER TABLE events ADD COLUMN section TEXT DEFAULT ''",
     "ALTER TABLE events ADD COLUMN min_attendance INTEGER DEFAULT 75",
     "ALTER TABLE enrollment ADD COLUMN exam_override TEXT",  # NULL = follow the percentage rule; 'allow' or 'deny' = admin's decision
+    "ALTER TABLE teachers ADD COLUMN email TEXT",  # needed for self-service "forgot password"
 ]
 
 

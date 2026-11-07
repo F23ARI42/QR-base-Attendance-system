@@ -244,11 +244,6 @@ body:has(.register-page) > main {
 </style>
 
 <div class="register-page">
-    <header class="reg-header">
-        <div class="reg-brand">University Attendance</div>
-        <div class="reg-subtitle">Student Portal</div>
-    </header>
-
     <section class="reg-content">
         <h1>Register your device</h1>
 
@@ -290,10 +285,6 @@ body:has(.register-page) > main {
 
         <a class="reg-back" href="/">← Back to Home</a>
     </section>
-
-    <footer class="reg-footer">
-        University Attendance Portal
-    </footer>
 </div>
 
 <script>

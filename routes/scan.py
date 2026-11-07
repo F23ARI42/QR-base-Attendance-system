@@ -16,7 +16,7 @@ def scan_page():
 <label for="zoom" style="margin:0 0 4px">Camera zoom</label>
 <input type="range" id="zoom" style="min-height:36px">
 </div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="/static/vendor/html5-qrcode.min.js"></script>
 <script>
 let busy = false; const msg = document.getElementById('msg'); const sc = new Html5Qrcode('reader');
 const zoomWrap = document.getElementById('zoomWrap'), zoomInput = document.getElementById('zoom');
