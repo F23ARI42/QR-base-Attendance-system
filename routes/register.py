@@ -41,7 +41,7 @@ body:has(.register-page) > main {
     flex-direction: column;
 }
 
-/* ---------- Header ---------- */
+/* ---------- Header ---------- */  
 .reg-header {
     margin-bottom: 48px;
 }
@@ -286,7 +286,6 @@ body:has(.register-page) > main {
         <a class="reg-back" href="/">← Back to Home</a>
     </section>
 </div>
-
 <script>
 const form = document.getElementById('regForm');
 const msg = document.getElementById('msg');
@@ -299,39 +298,94 @@ function uid() {
     }
 
     const a = new Uint8Array(16);
+    crypto.getRandomValues(a);
 
-    if (window.crypto && crypto.getRandomValues) {
-        crypto.getRandomValues(a);
-    } else {
-        for (let i = 0; i < 16; i++) {
-            a[i] = Math.floor(Math.random() * 256);
+    return Array.from(
+        a,
+        b => b.toString(16).padStart(2, '0')
+    ).join('');
+}
+
+function showRegistration(message = '') {
+    form.style.display = 'block';
+    msg.textContent = message;
+    msg.className = 'reg-message';
+}
+
+async function restoreStudent() {
+    form.style.display = 'none';
+    msg.textContent = 'Checking your previous registration...';
+    msg.className = 'reg-message';
+
+    try {
+        const roll = localStorage.getItem('roll');
+        const dev = localStorage.getItem('dev');
+
+        // First-time visitor: show registration form.
+        if (!roll || !dev) {
+            showRegistration();
+            return;
         }
+
+        const r = await fetch('/api/student-login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                roll: roll,
+                device: dev
+            })
+        });
+
+        const j = await r.json();
+
+        if (r.ok) {
+            msg.textContent = 'Registration verified. Opening scanner...';
+            window.location.replace('/scan');
+            return;
+        }
+
+        // Existing device could not be verified.
+        showRegistration(j.msg || 'Please verify your registration.');
+
+    } catch (err) {
+        showRegistration(
+            'Unable to verify registration. Please try again.'
+        );
     }
-
-    return Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
 }
 
-let dev = localStorage.getItem('dev');
 
-if (!dev) {
-    dev = uid();
-    localStorage.setItem('dev', dev);
-}
-
+// First registration
 form.addEventListener('submit', async function(e) {
     e.preventDefault();
 
     regBtn.disabled = true;
-    msg.textContent = 'Registering…';
+    msg.textContent = 'Registering...';
     msg.className = 'reg-message';
 
     const roll = document.getElementById('roll').value.trim();
 
     try {
+        let dev = localStorage.getItem('dev');
+
+        if (!dev) {
+            dev = uid();
+            localStorage.setItem('dev', dev);
+        }
+
         const r = await fetch('/api/register', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({roll: roll, device: dev})
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                roll: roll,
+                device: dev
+            })
         });
 
         const j = await r.json();
@@ -339,21 +393,28 @@ form.addEventListener('submit', async function(e) {
         msg.textContent = j.msg || (
             r.ok ? 'Registration successful.' : 'Registration failed.'
         );
-        msg.className = 'reg-message ' + (r.ok ? 'ok' : 'err');
+
+        msg.className = 'reg-message ' + (
+            r.ok ? 'ok' : 'err'
+        );
 
         if (r.ok) {
             localStorage.setItem('roll', roll);
+
             form.style.display = 'none';
             scanBtn.style.display = 'flex';
         } else {
             regBtn.disabled = false;
         }
+
     } catch (err) {
         msg.textContent = 'Connection error. Please try again.';
         msg.className = 'reg-message err';
         regBtn.disabled = false;
     }
 });
+// Automatically restore registration whenever /register opens.
+restoreStudent();
 </script>
 """, title="Student Registration")
 

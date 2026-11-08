@@ -793,6 +793,8 @@ input[type=checkbox] {
 def nav_html():
     if session.get("t"):
         return '<a href="/teacher">Dashboard</a><a href="/teacher/logout">Log out</a>'
+    if session.get("student_roll"):
+        return '<a href="/scan">Scan</a><a href="/teacher">Teacher</a>'
 
     return '<a href="/scan">Scan</a><a href="/register">Register</a><a href="/teacher">Teacher</a>'
 
