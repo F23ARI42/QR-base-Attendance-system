@@ -2,10 +2,10 @@
 import ipaddress
 import os
 
-SECRET_KEY = os.environ.get("SECRET_KEY", "change-this-secret")
-TEACHER_PASS = os.environ.get("TEACHER_PASS", "teacher123")  # old name, still works as the admin password
+SECRET_KEY = os.environ.get("SECRET_KEY", "")
+TEACHER_PASS = os.environ.get("TEACHER_PASS", "")  # old name, still works as the admin password
 ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
-ADMIN_PASS = os.environ.get("ADMIN_PASS","admin123") or TEACHER_PASS  # change before deploying
+ADMIN_PASS = os.environ.get("ADMIN_PASS","") or TEACHER_PASS  # change before deploying
 DB = os.environ.get("DB_PATH", "attendance.db")
 STEP = 10  # QR changes every 10 seconds
 SESSION_MINUTES = int(os.environ.get("SESSION_MINUTES", "20"))  # class auto-closes after this
